@@ -20,18 +20,20 @@ The encoding-independent theorem is
 
 Here $`|P|`$ is the number of nonidentity factors in the Pauli string. In particular the mean influence is at least $`kd/n`$, regardless of whether the compression is Clifford, nonlinear, or an arbitrary change of basis. The same theorem gives a stable lower bound on the Pauli degree of approximating field operators.
 
-For a good classical LDPC family, both $`k`$ and $`d`$ grow linearly with $`n`$. At a fixed nontrivial angle and sufficiently small fixed normalized Hilbert–Schmidt error, the resulting resource orders are:
+For a good classical LDPC family, both $`k`$ and $`d`$ grow linearly with $`n`$. Fix a rotation angle $`0\lt\theta\lt\pi/2`$ and a sufficiently small constant normalized Hilbert–Schmidt error. The table gives the optimal orders over all common encodings. Each mean is taken uniformly over the original fields.
 
-| Independent field control | Original register | Maximal compression |
+| Independent field control | Original register | Best at minimum width |
 |---|---:|---:|
 | Mean native two-qubit gate count | 0 | $`\Theta(n)`$ |
 | Mean native two-qubit depth | 0 | $`\Theta(\log n)`$ |
 
-The depth lower bound holds for a constant fraction of the fields. The upper bounds are exact, with no extra workspace, for an affine generator encoding and unrestricted connectivity. Exact ancillary return is assumed; arbitrary one- and two-qubit gates and all-to-all connectivity are allowed for the lower bounds. This is a theorem about a reusable quantum interface, not a lower bound on optimizing one fixed classical instance or jointly compiling a known weighted sum.
+Every common encoding obeys the [gate-count](science/gates.md) and [depth](science/depth.md) lower bounds. A constant fraction of the fields require logarithmic depth. An affine generator encoding attains both orders exactly with balanced CNOT parity trees, no extra workspace and unrestricted connectivity. The angle restriction matters. At $`\theta=\pi/2`$, a parity rotation is a product of single-qubit Paulis up to phase.
+
+The circuit model allows arbitrary one- and two-qubit gates and all-to-all connectivity, with exact ancillary return. These bounds concern a reusable quantum interface. They do not establish costs for optimizing one fixed classical instance or jointly compiling a known weighted sum.
 
 ### A finite example
 
-For the binary Hamming code with parameters $`[7,4,3]`$, a particular generator encoding gives the seven Pauli weights 1, 1, 2, 1, 2, 2, 3. Their sum is 12, exactly saturating the distance–influence bound. The exact gates for these seven independent parity rotations use ten CNOTs in total. The general exact lower bound is five, irrespective of logical basis.
+For the binary Hamming code with parameters $`[7,4,3]`$, a particular generator encoding gives the seven Pauli weights 1, 1, 2, 1, 2, 2, 3. Their sum is 12, exactly saturating the distance–influence bound. For the angles above, the parity trees use ten CNOTs across seven separate rotations. In every logical basis, exact implementation requires at least five two-qubit gates in total.
 
 ## Reading routes
 
@@ -49,7 +51,7 @@ python verification/verify.py
 
 ## Open question
 
-What is the sharp tradeoff between extra persistent encoded width and the cost of independently tunable field rotations, with arbitrary encodings? The maximal-width-compression bounds determine the asymptotic orders at the minimum width. The separate erasure result constrains exact single-support field observables at larger widths, but does not yet settle the native-circuit tradeoff there.
+What is the sharp tradeoff between extra persistent encoded width and the cost of independently tunable field rotations, with arbitrary encodings? At minimum width, the lower bounds and parity trees determine the asymptotic orders. The separate erasure result constrains exact single-support field observables at larger widths, but does not yet settle the native-circuit tradeoff there.
 
 ## Purpose and contact
 

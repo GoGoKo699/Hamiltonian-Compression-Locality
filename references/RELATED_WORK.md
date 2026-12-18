@@ -141,7 +141,7 @@ shallow implementations that retain redundant variables.
 **Montanaro and Osborne (2010).**
 [Quantum Boolean Functions](https://doi.org/10.4086/cjtcs.2010.001)
 introduces the analysis of Hermitian involutions using the Pauli
-Fourier basis. In its [arXiv version, Section 10](https://arxiv.org/pdf/0810.2435),
+Fourier basis. In its [arXiv version 5, Section 10](https://arxiv.org/html/0810.2435v5),
 Definition 66 and Proposition 67 identify total influence with the
 Pauli-weighted sum of squared Fourier coefficients; Lemma 68 relates
 influence to single-qubit commutators averaged over unitaries. These
