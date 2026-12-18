@@ -18,7 +18,7 @@ For a binary linear code of length $`n`$, dimension $`k`$ and minimum Hamming di
 \sum_{i=1}^n\mathcal I(O_i)\ge kd.
 ```
 
-For good LDPC code families this forces linear approximate Pauli degree somewhere in the field family. It also implies a linear mean two-qubit gate count and logarithmic depth for a constant fraction of the separately requested field rotations at a sufficiently small fixed error. A binary affine encoding with balanced CNOT parity trees attains the gate-count and depth orders.
+For good LDPC code families this forces linear approximate Pauli degree somewhere in the field family. For a fixed angle $`0\lt\theta\lt\pi/2`$ and sufficiently small fixed normalized Hilbert–Schmidt error, every encoding requires at least linear mean two-qubit gate count and at least logarithmic depth for a constant fraction of the separately requested field rotations. A binary affine encoding with balanced CNOT parity trees attains the gate-count and depth orders.
 
 The claims do not assert that a jointly compiled evolution of a known Hamiltonian sum obeys an additive field-by-field lower bound. They also do not rule out solving a fixed classical optimization problem with a narrower representation of its solution. Their scope is the reusable quantum interface preserving all codeword superpositions and independently tunable original fields.
 

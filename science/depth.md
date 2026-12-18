@@ -1,6 +1,6 @@
 # Two-qubit depth obstruction
 
-The exact codeword manifold can contain enough classical redundancy to force not only an extensive gate cost, but also logarithmic entangling depth after maximal compression. The proof below continues to allow all-to-all connectivity, arbitrary one-qubit and two-qubit gates, and the exact-return ancillary model in [model.md].
+The exact codeword manifold can contain enough classical redundancy to force not only an extensive gate cost, but also logarithmic entangling depth after maximal compression. The proof below continues to allow all-to-all connectivity, arbitrary one-qubit and two-qubit gates, and [ancillas that are returned exactly](model.md#native-circuit-model).
 
 ## A light-cone bound on the influence of a circuit unitary
 

@@ -2,15 +2,15 @@
 
 ## Codeword manifold and independently tunable fields
 
-Let `C` be a binary linear code with length $`n`$, dimension $`k\ge 1`$, and minimum Hamming distance $`d\ge 1`$. Write a parity-check matrix as $`H\in\mathbb F_2^{r\times n}`$, with rows $`h_a`$. Redundant checks are allowed. For a binary vector $`h`$, put $`Z^h=\prod_{i=1}^n Z_i^{h_i}`$ (the notation means a tensor product with a factor $`Z`$ exactly at the indicated positions). Define
+Let $`C`$ be a binary linear code with length $`n`$, dimension $`k\ge 1`$, and minimum Hamming distance $`d\ge 1`$. Write a parity-check matrix as $`H\in\mathbb F_2^{r\times n}`$, with rows $`h_a`$. Redundant checks are allowed. For a binary vector $`h`$, put $`Z^h=\prod_{i=1}^n Z_i^{h_i}`$ (the notation means a tensor product with a factor $`Z`$ exactly at the indicated positions). Define
 
 ```math
 C=\{x\in\mathbb F_2^n:Hx=0\},\qquad
-\mathcal C=\mathrm{span}\{|x\rangle:x\in C\},\qquad
+\mathcal H_C=\mathrm{span}\{|x\rangle:x\in C\},\qquad
 H_0=-J\sum_{a=1}^r Z^{h_a},\quad J>0.
 ```
 
-Every check has eigenvalue +1 on every codeword and at least one check has eigenvalue −1 on a non-codeword. Thus the ground space of $`H_0`$ is exactly $`\mathcal C`$, with dimension $`2^k`$. When a non-codeword exists, the gap above this space is at least $`2J`$. The field family is
+Every check has eigenvalue +1 on every codeword and at least one check has eigenvalue −1 on a non-codeword. Thus the ground space of $`H_0`$ is exactly $`\mathcal H_C`$, with dimension $`2^k`$. When a non-codeword exists, the gap above this space is at least $`2J`$. The field family is
 
 ```math
 H(\lambda)=H_0+\sum_{i=1}^n\lambda_i Z_i,
@@ -26,10 +26,10 @@ A low-density parity-check (LDPC) family has parity checks of bounded weight and
 Fix once and for all an arbitrary isometry
 
 ```math
-V:(\mathbb C^2)^{\otimes k}\longrightarrow\mathcal C.
+V:(\mathbb C^2)^{\otimes k}\longrightarrow\mathcal H_C.
 ```
 
-Because the dimensions are equal, the range is all of $`\mathcal C`$. No requirement is placed on the map beyond isometry and this range: it need not be linear over the binary field, Clifford, computational-basis preserving, or efficiently implementable. The compressed fields and their target rotations are
+Because the dimensions are equal, the range is all of $`\mathcal H_C`$. No requirement is placed on the map beyond isometry and this range: it need not be linear over the binary field, Clifford, computational-basis preserving, or efficiently implementable. The compressed fields and their target rotations are
 
 ```math
 O_i=V^\dagger Z_iV,
