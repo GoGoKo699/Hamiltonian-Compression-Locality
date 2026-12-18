@@ -1,0 +1,115 @@
+# Hamming distance forces compressed Pauli influence
+
+We prove bounds that apply to every fixed encoding from the [model](model.md), including encodings implemented by arbitrary changes of basis on the maximal compressed register.
+
+## Main influence theorem
+
+**Theorem 1.** For a binary code whose cardinality is $`2^k`$ and minimum Hamming distance is $`d`$, every isometry onto its codeword manifold satisfies
+
+```math
+\boxed{\sum_{i=1}^n\mathcal I(O_i)\ge kd.}
+```
+
+Linearity of the binary code and sparsity of its parity checks are not required for this inequality. They are useful for the physical Hamiltonian and the matching affine construction.
+
+### Step 1: commutators measure influence
+
+For any operator $`A`$ on the compressed register,
+
+```math
+\sum_{j=1}^k\sum_{\alpha\in\{x,y,z\}}
+\|[A,\sigma_j^\alpha]\|_2^2=8\mathcal I(A).
+```
+
+Indeed, a Pauli string commutes with all three local Pauli matrices at an identity factor, and anticommutes with exactly two local Pauli matrices at a nonidentity factor. In an anticommuting case the commutator is twice a unit-norm Pauli product (up to phase). For fixed $`j,\alpha`$, distinct anticommuting strings give orthogonal products, because right multiplication by a fixed Pauli preserves the normalized Hilbert–Schmidt inner product. Each nonidentity factor therefore contributes $`2\times4=8`$ times the squared coefficient, which proves the identity.
+
+### Step 2: code distance controls off-diagonal transitions
+
+Use the common eigenbasis $`|\psi_x\rangle`$ indexed by codewords $`x\in C`$. For any operator $`B`$ with matrix entries $`B_{xy}`$ in that basis,
+
+```math
+[O_i,B]_{xy}=\bigl((-1)^{x_i}-(-1)^{y_i}\bigr)B_{xy}.
+```
+
+A squared diagonal-eigenvalue difference is exactly four if the respective bits differ and zero otherwise. Summing over all fields gives
+
+```math
+\begin{aligned}
+\sum_{i=1}^n\|[O_i,B]\|_2^2
+ &= \frac{4}{2^k}\sum_{x,y\in C}d_H(x,y)|B_{xy}|^2\\
+ &\ge 4d\,\|B_{\mathrm{off}}\|_2^2.
+\end{aligned}
+```
+
+Here $`B_{\mathrm{off}}`$ is obtained by removing the diagonal in the common eigenbasis. This is precisely where the Hamming-distance promise is used.
+
+### Step 3: a qubit cannot make all three Pauli matrices diagonal
+
+Fix a logical qubit $`j`$. For each normalized state $`|\psi_x\rangle`$, the three expectations $`\langle\psi_x|\sigma_j^\alpha|\psi_x\rangle`$ form the Bloch vector of its one-qubit reduced state. Positivity of that state implies that the sum of the squares of the three entries is at most one. Average over the complete orthonormal basis:
+
+```math
+\sum_{\alpha}\| (\sigma_j^\alpha)_{\mathrm{diag}}\|_2^2
+=\frac{1}{2^k}\sum_{x\in C}\sum_{\alpha}
+ |\langle\psi_x|\sigma_j^\alpha|\psi_x\rangle|^2
+\le 1.
+```
+
+Each Pauli itself has normalized squared norm one, so the three off-diagonal parts carry total squared norm at least two. Apply Step 2 to each of them, then sum over all qubits:
+
+```math
+\sum_{i,j,\alpha}\|[O_i,\sigma_j^\alpha]\|_2^2
+\ge 4d\sum_{j,\alpha}\| (\sigma_j^\alpha)_{\mathrm{off}}\|_2^2
+\ge 8kd.
+```
+
+Step 1 proves the theorem. No identification of the logical computational basis with the codewords was needed.
+
+## Approximate degree obstruction
+
+Suppose each compressed field admits an approximation $`A_i`$ with Pauli degree at most $`w`$ and normalized Hilbert–Schmidt error at most $`\delta\lt 1`$. Orthonormality of the Pauli basis gives
+
+```math
+\sum_{|P|>w}|a_{i,P}|^2\le\delta^2
+```
+
+where $`a_{i,P}`$ are the coefficients of the original unitary $`O_i`$. Since their squared magnitudes sum to one, the influence obeys
+
+```math
+\mathcal I(O_i)\le w+(k-w)\delta^2.
+```
+
+Combining with Theorem 1 yields
+
+```math
+\boxed{
+ w\ge k\,\frac{d/n-\delta^2}{1-\delta^2}.
+}
+```
+
+A negative right-hand side is vacuous. In particular, for a good code family and fixed $`\delta^2\lt \inf(d/n)`$, no uniform approximation of all fields can have sublinear Pauli degree. Equivalently, at least one independently requested field defeats any uniformly lower degree cap and the stated tolerance. This is not a claim that every field must have high degree.
+
+The Fourier-tail argument also holds when the approximants are not Hermitian or unitary. Stronger operator-norm accuracy implies the normalized Hilbert–Schmidt accuracy used here.
+
+## Many fields, not merely one
+
+Write $`\rho=d/n`$. The influence values are in the interval $`[0,k]`$ and have average at least $`\rho k`$. For any $`0\lt t\lt \rho`$, let $`p_t`$ be the fraction of indices with $`\mathcal I(O_i)\ge tk`$. Then
+
+```math
+\rho\le (1-p_t)t+p_t,
+\qquad
+p_t\ge\frac{\rho-t}{1-t}.
+```
+
+Thus a positive relative minimum distance forces a positive fraction of fields to carry extensive influence. This observation supplies individual-field conclusions for the forthcoming gate and depth lower bounds, even though the theorem initially bounds an average.
+
+## A concrete small code
+
+Consider the length-three binary code generated by $`110`$ and $`101`$. Its four codewords are $`000,110,101,011`$, so $`k=2`$ and $`d=2`$. The single parity check is $`111`$. In the encoding $`(a,b)\mapsto(a+b,a,b)`$ (addition modulo two), the fields become
+
+```math
+O_1=Z_1Z_2,\qquad O_2=Z_1,\qquad O_3=Z_2.
+```
+
+Their influences sum to $`2+1+1=4=kd`$: the inequality is attained exactly. Although this basis gives a short proof of attainability in this instance, the lower bound is valid for *every* logical basis including non-Clifford ones.
+
+Next: [native two-qubit gate lower bounds](gates.md).

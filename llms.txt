@@ -1,0 +1,24 @@
+# Hamiltonian Compression Locality
+
+> Encoding-independent lower bounds on local field control in a maximally compressed binary-code manifold, with matching native parity-tree circuits in asymptotic order.
+
+The primary scope is an entire quantum codeword manifold, a common fixed arbitrary isometry, and independently requested field rotations with exact ancillary return. It is not a lower bound for solving a single classical optimization instance or compiling one known Hamiltonian sum. Analytical arguments establish the universal statements; finite matrix tests illustrate and verify identities and examples.
+
+## Scientific account
+- [Overview](science/README.md): reading route, principal claims and scope.
+- [Model](science/model.md): exact codeword manifold, Pauli normalization, native circuit model.
+- [Influence](science/influence.md): distance–influence theorem and approximate degree.
+- [Gate count](science/gates.md): robust and exact lower bounds; balanced parity trees.
+- [Depth](science/depth.md): Choi-state and light-cone proof of logarithmic depth.
+- [Spare width](science/width.md): distinct exact support–width obstruction.
+
+## Learning
+- [Learning route](learning/README.md): single scholarly educational anchor.
+- [Milestones](learning/MILESTONES.md): 30 project-intrinsic milestones.
+- [Anchor bridge](learning/MONTANARO_OSBORNE_BRIDGE.md): source sections, notation and explicit example.
+
+## Verification and scholarship
+- [Verification](verification/README.md): reproducible commands and limitations of finite tests.
+- [Verifier](verification/verify.py): deterministic finite checks.
+- [Related work](references/RELATED_WORK.md): model-level comparison and scope of novelty assessment.
+- [Bibliography](references/bibliography.bib): structured scholarly sources.
