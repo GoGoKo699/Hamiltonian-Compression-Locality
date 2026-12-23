@@ -16,7 +16,7 @@ The anchor treats quantum Boolean functions and their Fourier analysis. It is no
 
 ## Connecting the notation
 
-In the anchor, an operator on a tensor product of qubits is denoted by a quantum Boolean function, and each Pauli character is indexed by a word over four symbols. In this project there are two different register sizes: the physical code has length n, while the minimally compressed space uses k logical qubits. The anchor's operator qubit count corresponds to the latter when analyzing a compressed field.
+In the anchor, an operator on a tensor product of qubits is denoted by a quantum Boolean function, and each Pauli character is indexed by a word over four symbols. The physical code has length n. The anchor's qubit count becomes k for the minimum-width proof, and m = k + s when analyzing a comparison on a register with s spare qubits.
 
 | Project object | Meaning |
 |---|---|
@@ -45,7 +45,7 @@ a_P=\tau(P^\dagger A),\qquad
 
 Here the weight notation |P| means the number of nonidentity factors of P. For a unitary, the squared coefficient magnitudes sum to one. Thus influence is the average number of nonidentity Pauli factors, not the largest Pauli weight in its expansion. For a Hermitian involution this is the same influence formula as in the anchor's Proposition 67. The normalized Hilbert–Schmidt norm here is not the unnormalized matrix norm.
 
-## A worked example: the binary Hamming code
+## A worked example with the binary Hamming code
 
 Start with three local parity constraints on seven bits, represented by the parity-check matrix H over the binary field:
 
@@ -141,6 +141,24 @@ All nonidentity Pauli coefficients are therefore the corresponding coefficients 
 
 **Why depth needs a different argument.** Applying a unitary to the data halves of independent EPR pairs creates a state whose measurement in the product Bell basis has probabilities given by the squared normalized Pauli coefficients. Its expected number of nonidentity Bell labels is influence, and its all-identity probability is the squared normalized trace. A shallow circuit's backward cones contain only limited sets of independent input cells. Coloring overlapping cones creates classes with mutually independent Bell events. The resulting influence bound, together with the code distance and approximation thresholds, establishes the depth theorem. This is the role of the operator-state correspondence in the project; the [depth proof](../science/depth.md) supplies the new light-cone and coloring steps.
 
-**Extra width is a distinct lever.** If the codeword states are instead embedded into more than k qubits and each field can be represented on a subset of them, the [width account](../science/width.md) uses erasure of qubits and exact distinguishability to constrain field support. That reasoning concerns the support of deterministic observables and is not a Pauli-degree argument. Minimal compression, support, count and depth are separate resources.
+## A spare qubit and a vanishing trace
 
-For the integrated learning order continue through the [30-milestone map](MILESTONES.md). For a specialist reconstruction follow the [scientific account](../science/README.md). The circuit and approximation bounds concern separate, independently requested operations under the stated gate and ancillary-return model; they do not imply an advantage or lower bound for a complete optimization procedure or a jointly compiled weighted sum.
+Encode the four even-parity words in three qubits. The operator $`Z_1Z_2Z_3`$ equals the identity on this code. Multiply each physical rotation by that operator to get $`W_i=Z_1Z_2Z_3 e^{-i\theta Z_i}`$. Expanding the exponential shows that the two resulting strings have weights two and three. The identity coefficient vanishes despite exact action on the four encoded states.
+
+Now compare two different rotations. The extra parity factors cancel and the product has normalized trace
+
+```math
+\tau_3(W_1^\dagger W_2)=\cos^2\theta .
+```
+
+Its Hermitian part is $`\cos^2\theta\,I+\sin^2\theta\,Z_1Z_2`$. Measuring it reveals whether the first two bits agree. At $`\theta=\pi/4`$ the two possible values are one and zero. Losing the first qubit removes the parity term from this particular observable. This illustrates how the Pauli weight controls vulnerability to erasing a random set of wires.
+
+The [general argument](../science/spare_circuits.md) chooses comparison partners by overlap with the code. It uses the anchor's Bell-basis calculation on the entire register, including inputs outside the code. With transient qubits present, summing over their final states retains at least the probability contributed by exact return. This allows the trace and influence estimates to survive arbitrary circuit behavior off the code.
+
+### From relative bits to a list of words
+
+A good test for one bit may disturb a test for another. Instead take the [pretty-good measurement](../science/spare_circuits.md#obtain-one-guess-for-every-relative-bit) for the ensemble of surviving words. Grouping its answers by one relative bit gives the corresponding binary measurement. It costs at most twice the best binary error for each grouping.
+
+To see why a list is needed, take $`(a,a,b,b)`$ with the first bit as reference. Knowing every relative bit reveals $`a\oplus b`$. For parity zero the possible words are 0000 and 1111. For parity one they are 0011 and 1100. One unknown reference bit doubles the list. With many references, distance controls the list even when some relative bits are wrong. The dimension left after erasure cannot support short lists with high success, so some comparisons must have high influence.
+
+The [30 milestones](MILESTONES.md) give the integrated learning order. The [scientific account](../science/README.md) separates the support, influence, count and depth results and specifies the error model of each.
