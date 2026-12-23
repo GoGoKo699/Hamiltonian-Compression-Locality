@@ -57,7 +57,7 @@ For operators on $`k`$ qubits use
 \|A\|_2=\sqrt{\tau(A^\dagger A)}.
 ```
 
-The norm $`\|A\|_2`$ in all following pages is this normalized Hilbert–Schmidt norm, not the operator norm. All Pauli strings in $`\mathcal P_k=\{I,X,Y,Z\}^{\otimes k}`$ form an orthonormal basis. For any operator $`A`$, write
+The norm $`\|A\|_2`$ uses the normalized Hilbert–Schmidt convention throughout, with the register size indicated by context. All Pauli strings in $`\mathcal P_k=\{I,X,Y,Z\}^{\otimes k}`$ form an orthonormal basis. For any operator $`A`$, write
 
 ```math
 A=\sum_{P\in\mathcal P_k} a_P P,
@@ -91,4 +91,6 @@ Let the induced data unitary of the circuit for field $`i`$ be $`W_i`$. The appr
 
 An operator-norm guarantee at the same tolerance is stronger and implies this condition. The unitary error may be defined after choosing an overall phase, since such a phase can be included without changing influence or the absolute normalized trace. This model does not include general noisy channels, approximate ancillary return, or a mixed-state calculation that measures only some output statistics.
 
-Next: [the encoding-independent influence theorem](influence.md).
+The [spare-width circuit theorem](spare_circuits.md#register-and-accuracy) lets the same code occupy a subspace of a larger persistent register. It measures joint vector error including the returned transient qubits on that subspace only. This extension also covers minimum width with approximate joint return.
+
+Continue to [the encoding-independent influence theorem](influence.md).

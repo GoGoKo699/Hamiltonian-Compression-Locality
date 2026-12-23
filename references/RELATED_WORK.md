@@ -5,7 +5,7 @@ independently controllable diagonal fields**. Let a binary code have length
 $`n`$, size $`2^k`$, and minimum Hamming distance $`d`$. An arbitrary isometry
 from $`k`$ qubits onto its codeword span carries the physical fields $`Z_i`$
 to logical involutions $`O_i`$. The argument bounds the sum of their
-Pauli-weight expectations by $`kd`$ and then bounds individually requested
+Pauli-weight expectations from below by $`kd`$ and then bounds individually requested
 field-rotation circuits. The representation is fixed across the family,
 and the quantum state throughout the feasible manifold must be preserved.
 These requirements are stronger than preserving an optimum of a fixed
@@ -124,17 +124,14 @@ Constraints](https://doi.org/10.22331/q-2023-03-17-951) develops ways to
 express constraints on sums and products of terms in that representation,
 including through suitable constraint-preserving interactions.
 
-Those works motivate identifying width, locality, and constraint
-handling as distinct resources. They do not require that the entire
-feasible space be stored in its minimum possible number of qubits.
-The converse here fixes *minimal* width for the main influence and
-rotation theorems, allowing an arbitrary logical basis instead of a
-specific parity layout. A separate exact support-versus-width question
-allows a redundant encoding, and should not be confused with Pauli
-degree: a degree bound constrains the orders of individual Pauli terms,
-whereas a support bound requires an entire operator to act on one
-specified set of qubits. Results at minimal width do not preclude
-shallow implementations that retain redundant variables.
+These architectures identify width, locality and constraint handling as
+distinct resources. The [exact support bound](../science/width.md) requires
+one common support per field. The [native circuit bound](../science/spare_circuits.md)
+allows a rotation circuit to act on every wire. It combines arbitrary
+subspace encodings with an independent rotation request for each coordinate.
+A fixed number of redundant qubits still leaves the same asymptotic count and
+depth costs as minimum width for good codes. Retaining all physical variables
+allows single-qubit rotations.
 
 ## 4. Mathematical ingredients: quantum influence and classical codes
 
@@ -210,21 +207,35 @@ and the mean Pauli weight are constrained by independent cells whose
 backward cones are disjoint. This links shallow depth to the same
 influence obstruction and is meaningful for approximation in the
 stated normalized Hilbert–Schmidt metric, not just for exact parity
-gates. The proof charges the actual bounded-arity gate layers; it
-does not provide a lower bound for models with free multi-qubit
-primitives, measurement and global classical feedforward, or
-approximate ancilla return.
+gates. The [comparison proof](../science/spare_circuits.md)
+uses unconditional Bell probabilities and allows approximate joint return
+on the code. It charges all bounded-arity layers, including those acting
+on workspace.
 
-## What follows, and what does not
+## 6. One measurement for many bit tests
 
-The distance-to-influence inequality and its consequences concern
-a fixed representation of the full coordinate family. They imply that
-on suitable code families at minimal width, the average individual
-rotation cost cannot remain constant; a nonvanishing fraction require
-logarithmic depth at the stated accuracy. They do **not** assert that
-every weighted sum of the fields has this cost. A particular Hamiltonian
-may have sparse or canceling coefficients, and joint circuit compilation
-may share intermediate computations across terms. Nor do they rule out
-classical reduction of a fixed optimization instance, varying the
-representation with the chosen parameters, or measurement-based
-simulation under different resource conventions.
+[Barnum and Knill](https://arxiv.org/abs/quant-ph/0004088v2) proved
+near-optimality of a reversal map. For state discrimination, the
+pretty-good measurement has success at least the square of optimum.
+See [Watrous, Theorem 3.10 and Eqs. (3.49)–(3.60)](https://cs.uwaterloo.ca/~watrous/TQI/TQI.3.pdf)
+for the mixed-state version and the treatment of a singular average state.
+
+The [spare-width proof](../science/spare_circuits.md#obtain-one-guess-for-every-relative-bit)
+uses this inequality after erasing encoded qubits. Each comparison of two
+rotations predicts one relative bit. A single measurement on the remaining
+register can predict all these bits with controlled mean error because
+grouping its word outcomes implements the corresponding binary pretty-good
+measurements on the support. The reference bits still have to be accounted
+for. Bounding the resulting list size by code distance gives a dimension
+obstruction even for incompatible individual tests. The proof repeats the
+short discrimination inequality to make its assumptions explicit.
+
+## Scope of the lower bounds
+
+For good codes with a fixed number of extra persistent qubits, the mean
+two-qubit count is at least linear and a nonvanishing fraction of
+independent requests require logarithmic depth at the stated accuracy.
+A known weighted sum can have cancellations or share intermediate
+computations. The results leave such compilation, changes of encoding
+between requests, a fixed classical optimization task and simulation
+using adaptive measurement or discarded workspace open.

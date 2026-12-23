@@ -1,6 +1,6 @@
 # Spare width versus support-local fields
 
-The arbitrary-basis influence, gate-count and depth results use **maximal** compression to exactly $`k`$ data qubits. Here we allow a larger encoded register of $`m\ge k`$ qubits and prove a different bound on the support sizes of deterministic field observables.
+The direct influence and trace proofs use **maximal** compression to exactly $`k`$ data qubits. Here we allow a larger encoded register of $`m\ge k`$ qubits and prove a different bound on the support sizes of deterministic field observables.
 
 ## Larger encoded register
 
@@ -49,7 +49,7 @@ There are $`2^k`$ nonzero mutually orthogonal reduced states, but the remaining 
 
 ## Consequences and limitations
 
-At maximal width $`m=k`$, the average single-support size is at least $`kd/n`$, consistent with [Theorem 1](influence.md). With $`m=k+a`$ for $`a\ge0`$ spare qubits, the bound reads
+At minimum encoded width $`m=k`$, the average single-support size is at least $`kd/n`$, consistent with [Theorem 1](influence.md). With $`m=k+a`$ for $`a\ge0`$ spare qubits, the bound reads
 
 ```math
  w\ge\frac{d(k+a)}{n(a+1)}.
@@ -57,4 +57,4 @@ At maximal width $`m=k`$, the average single-support size is at least $`kd/n`$, 
 
 For a good code family, maintaining a fixed upper bound on $`w`$ requires $`a=\Omega(n)`$: indeed $`a+1\ge (d/n)k/w`$. Conversely, the original width $`m=n`$ admits one-qubit field observables by choosing $`|\phi_x\rangle=|x\rangle`$. These facts yield a sharp order-of-growth distinction between maximal compression and bounded-support field access, but not an optimal tradeoff for every intermediate width.
 
-The theorem is exact and information-theoretic. It is **not** an approximate-error theorem for $`F_i`$, a lower bound for arbitrary Pauli-degree-limited sums in the larger register, or a claim that the maximal-compression circuit theorem also holds unchanged when persistent extra encoded data qubits are available. Returned transient gate ancillas and persistent encoded width are distinct resources.
+This exact result requires a single support for each field. The [native circuit theorem with spare qubits](spare_circuits.md) instead controls the cost of approximate rotations by comparing circuits on the encoded subspace. It allows a field circuit to touch the entire register. Persistent encoded qubits and transient returned workspace enter that argument separately.

@@ -54,6 +54,21 @@ numerical tolerance for the matrix checks is 2e-10 with relative tolerance
   colored; the tests compare the actual joint zero-Bell-test probabilities
   with the products in independent color classes and verify the resulting
   depth bound.
+- **Spare encoded width.** The [comparison argument](../science/spare_circuits.md)
+  has three finite tests. First, a four-word ensemble with noncommuting
+  reduced states gives success 0.4776709006 for the pretty-good measurement.
+  The test compares every binary grouping with direct binary effects and
+  the optimal two-state success, for both full and singular average states.
+  Second, a repeated-bit code of distance four has distinct gate-count and
+  depth orderings. The selection procedure keeps two references inside
+  each inexpensive subset and checks all candidate lists.
+  Third, the even-parity example has exact encoded action and zero ambient
+  trace. A separate four-word example includes an ancillary rotation by
+  0.01 on the code and a much larger one outside. The test checks the
+  comparison, the unconditional Bell distribution, the erasure loss,
+  threshold decisions and list bounds across all eight erasure patterns.
+  In particular, a surviving parity gives word success one half and
+  relative-bit success one.
 
 The exhaustive code enumeration and the parity-tree support enumeration are
 finite exact-structure checks; the complex matrix computations are

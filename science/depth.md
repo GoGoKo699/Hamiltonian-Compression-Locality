@@ -109,4 +109,4 @@ For a good code family, choose fixed angle, accuracy and threshold separated by 
 
 The [affine parity-tree construction](gates.md#matching-construction-in-order) uses $`O(\log n)`$ two-qubit depth for every field and exact rotation. The lower and upper orders consequently match on good codes with unrestricted connectivity. No optimal leading factor is claimed; in particular, the factor one-half comes from the cone-intersection coloring estimate. Restricted hardware connectivity can only make the necessary depth at least this large, while the balanced-tree upper bound may no longer be realizable.
 
-The obstruction does not apply unchanged to measurement-and-feedforward circuits, free pre-shared entanglement, approximate-ancilla-return channels, or multi-field dynamics compiled as a single block. Those interfaces need separate analysis.
+The [comparison proof](spare_circuits.md#bound-the-comparison-influence) extends the Bell measurement argument to a larger register with approximate joint return. Adaptive measurements, free shared entanglement, discarded workspace and jointly compiled multi-field dynamics need separate analysis.

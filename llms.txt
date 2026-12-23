@@ -1,24 +1,26 @@
 # Hamiltonian Compression Locality
 
-> Encoding-independent lower bounds on local field control in a maximally compressed binary-code manifold, with matching native parity-tree circuits in asymptotic order.
+> For a good binary linear code, a fixed number of spare encoded qubits still forces linear mean two-qubit gate count and logarithmic mean depth for separately requested rotations. Balanced parity trees match both orders.
 
-The primary scope is an entire quantum codeword manifold, a common fixed arbitrary isometry, and independently requested field rotations with exact ancillary return. It is not a lower bound for solving a single classical optimization instance or compiling one known Hamiltonian sum. Analytical arguments establish the universal statements; finite matrix tests illustrate and verify identities and examples.
+A common arbitrary encoding represents the entire codeword manifold. Each rotation acts at a fixed angle strictly between zero and pi/2 with sufficiently small constant error. The minimum-width trace proofs assume exact ancillary return. The spare-width theorem tests joint vector error on the encoded subspace, including the returned workspace. The sharp tradeoff for growing spare width is open. Joint compilation of a known sum and optimization of a single classical instance are separate tasks.
 
 ## Scientific account
-- [Overview](science/README.md): reading route, principal claims and scope.
-- [Model](science/model.md): exact codeword manifold, Pauli normalization, native circuit model.
-- [Influence](science/influence.md): distance–influence theorem and approximate degree.
-- [Gate count](science/gates.md): robust and exact lower bounds; balanced parity trees.
-- [Depth](science/depth.md): Choi-state and light-cone proof of logarithmic depth.
-- [Spare width](science/width.md): distinct exact support–width obstruction.
+
+- [Overview](science/README.md) summarizes the claims and scope.
+- [Model](science/model.md) defines the manifold, Pauli normalization and native circuits.
+- [Influence](science/influence.md) proves the distance–influence bound and its degree consequence.
+- [Gate count](science/gates.md) derives the exact and robust bounds and constructs balanced parity trees.
+- [Depth](science/depth.md) uses Choi states and circuit light cones.
+- [Spare width](science/width.md) treats exact field observables with one prescribed support each.
+- [Native circuits with spare encoded qubits](science/spare_circuits.md) proves the fixed-spare-width orders and lower bounds for growing width using relative bits, erasure and the pretty-good measurement.
 
 ## Learning
-- [Learning route](learning/README.md): single scholarly educational anchor.
-- [Milestones](learning/MILESTONES.md): 30 project-intrinsic milestones.
-- [Anchor bridge](learning/MONTANARO_OSBORNE_BRIDGE.md): source sections, notation and explicit example.
+
+- [Learning route](learning/README.md) introduces the Montanaro–Osborne paper.
+- [Milestones](learning/MILESTONES.md) gives 30 project-specific questions.
+- [Anchor bridge](learning/MONTANARO_OSBORNE_BRIDGE.md) works through a Hamming code and two examples with spare qubits.
 
 ## Verification and scholarship
-- [Verification](verification/README.md): reproducible commands and limitations of finite tests.
-- [Verifier](verification/verify.py): deterministic finite checks.
-- [Related work](references/RELATED_WORK.md): model-level comparison and scope of novelty assessment.
-- [Bibliography](references/bibliography.bib): structured scholarly sources.
+
+- [Verification](verification/README.md) explains how to run the [finite tests](verification/verify.py) and what they check.
+- [Related work](references/RELATED_WORK.md) compares models and identifies prior results in the [bibliography](references/bibliography.bib).

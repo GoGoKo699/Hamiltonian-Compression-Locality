@@ -438,6 +438,169 @@ def check_choi_and_depth(rng):
     print(f"Choi cell probabilities and depth inequality: {count} seeded shallow circuits")
 
 
+def pretty_good(eta):
+    """Use subnormalized states including their actual priors."""
+    eq(np.trace(eta.sum(axis=0)), 1)
+    values, vectors = np.linalg.eigh(eta.sum(axis=0))
+    keep = values > 1e-13
+    Q = vectors[:, keep]
+    root = (Q / np.sqrt(values[keep])) @ Q.conj().T
+    effects = root @ eta @ root
+    eq(effects.sum(axis=0), Q @ Q.conj().T)
+    eq(effects, effects.conj().transpose(0, 2, 1))
+    joint = np.einsum("xij,yji->xy", eta, effects).real
+    eq(joint.sum(axis=1), np.trace(eta, axis1=1, axis2=2))
+    return effects, joint
+
+
+def check_discrimination():
+    # Erasing two identifying qubits leaves four nonorthogonal signals.
+    vectors = np.array([[1, 0], [1, 0], [1, 1], [1, -1]], dtype=float)
+    vectors /= np.linalg.norm(vectors, axis=1)[:, None]
+    states = np.einsum("xi,xj->xij", vectors, vectors)
+    for extension in (np.ones((1, 1)), np.diag([1., 0.])):
+        # The second case has a singular average state.
+        signals = np.kron(states, extension)
+        effects, joint = pretty_good(signals / len(signals))
+        eq(np.trace(joint), (1/3 + (1 + 1/sqrt(3))**2 / 4) / 2)
+        eq(joint[:2, 2:].sum() + joint[2:, :2].sum(), 1/3)
+        # Every binary grouping, including a group of zero prior.
+        for mask in product((False, True), repeat=len(states)):
+            z = np.array(mask)
+            R = np.stack([signals[z == j].sum(axis=0) / 4 for j in (0, 1)])
+            binary, _ = pretty_good(R)
+            eq(binary[1], effects[z].sum(axis=0))
+            p_opt = (1 + np.abs(np.linalg.eigvalsh(R[0]-R[1])).sum()) / 2
+            p_group = joint[z[:, None] == z[None, :]].sum()
+            le(p_opt**2, p_group)
+            le(p_group, p_opt)
+    print("Word and binary measurements: 32 groupings, full and singular support")
+
+
+def check_reference_selection():
+    """Different circuit resources discard different expensive fields."""
+    words = np.repeat(np.array(list(product((0, 1), repeat=3))), 4, axis=1)
+    # The fourth wire starts in |0>. Apply an extra Z on it for half the fields.
+    gates = [rotation(one_pauli(4, i//4, 3), pi/4) for i in range(12)]
+    for i in range(6, 12):
+        gates[i] = gates[i] @ one_pauli(4, 3, 3)
+    # Pad the first field with four identity gates in two disjoint layers,
+    # and the last with three serial identity gates on the same pair.
+    counts = [4] + [0]*10 + [3]
+    depths = [2] + [0]*10 + [3]
+    gamma = 1/8
+    for costs, omitted in [(counts, 0), (depths, 11)]:
+        S = np.argsort(costs, kind="stable")[:-1]
+        assert omitted not in S
+        refs, partners = [], []
+        for i in S:
+            for a in refs:
+                if abs(np.trace(gates[a].conj().T @ gates[i]))/16 >= gamma:
+                    break
+            else:
+                refs.append(i)
+                a = i
+            partners.append(a)
+        assert len(refs) == 2 and set(refs) <= set(S)
+        le(len(refs), 1/gamma)
+        z = words[:, S] ^ words[:, partners]
+        diff = (z[:, None] != z[None, :]).sum(axis=2)
+        # Distance four with one omitted field permits one mismatch.
+        listed = diff < 1.5
+        assert np.max(listed.sum(axis=0)) <= 2**len(refs)
+        le(listed.mean(), 0.5)  # t = s + L + 1 = 4 leaves no wires.
+    print("Reference selection: separate gate-count and depth subsets")
+
+
+def check_spare_circuits():
+    basis, weights = pauli_basis(3)
+    bits = np.array(list(product((0, 1), repeat=3)))
+    even = bits.sum(axis=1) % 2 == 0
+    angle = pi / 4
+    Z1, Z2, Z3 = [one_pauli(3, j, 3) for j in range(3)]
+    parity = Z1 @ Z2 @ Z3
+    U = rotation(Z1, angle)
+    W = parity @ U
+    eq(W[:, even], U[:, even])
+    eq(np.trace(W), 0)
+    pair = W.conj().T @ parity @ rotation(Z2, angle)
+    eq(np.trace(pair) / 8, cos(angle)**2)
+
+    # Store (a,a,b,b) as (a XOR b,a,0). The first field is a reference.
+    code = bits[:, 2] == 0
+    x = bits[code, 1]
+    y = bits[code, 0] ^ x
+    words = np.column_stack([x, x, y, y])
+    z = words ^ words[:, :1]
+    eq(z[:, 2], bits[code, 0])
+    Ua = rotation(Z2, angle)
+    Ub = rotation(Z1 @ Z2, angle)
+    J = np.kron(np.eye(8), np.array([[1.], [0.]]))
+    # An ancillary X rotation has one angle on code and another off it.
+    eps = 0.01
+    leak = (np.kron((np.eye(8)+Z3)/2, rotation(X, eps))
+            + np.kron((np.eye(8)-Z3)/2, rotation(X, pi/3)))
+    Ca = np.kron(Ua, I)
+    Cb = leak @ np.kron(Ub, I)
+    Va, Vb = Ca @ J, Cb @ J
+    delta = np.linalg.norm((Vb-J@Ub)[:, code]) / 2
+    eq(delta, 2*sin(eps/2))
+    gamma = (cos(angle)-delta)**2 / 4
+    A = Va.conj().T @ Vb
+    le(gamma, abs(np.trace(A)/8))
+    H = (A + A.conj().T) / 2
+    target = np.diag(np.where(z[:, 2] == 0, 1., cos(2*angle)))
+    le(np.linalg.norm(H[:, code] - np.eye(8)[:, code] @ target) / 2, 2*delta)
+
+    # Ignore the ancillary outcome when calculating the Bell distribution.
+    K = (Ca.conj().T @ Cb @ J).reshape(8, 2, 8)
+    eq(K[:, 0, :], A)
+    mass = sum(abs(coeffs(K[:, j, :], basis))**2 for j in (0, 1))
+    eq(mass.sum(), 1.)
+    eq(mass[0], (1 + cos(pi/3-eps)) / 8)
+    assert mass[0] > abs(np.trace(A)/8)**2
+    IA = influence(A, basis, weights)
+    le(influence(H, basis, weights), IA)
+    assert IA < mass @ weights
+
+    # Partial trace with erased wires grouped first, for every erasure.
+    for t in range(4):
+        losses, mistakes = [], []
+        for erased in combinations(range(3), t):
+            kept = tuple(j for j in range(3) if j not in erased)
+            order = erased + kept
+            a, b = 2**t, 2**(3-t)
+            axes = order + tuple(i + 3 for i in order)
+            grouped = H.reshape((2,)*6).transpose(axes).reshape(a, b, a, b)
+            survivor = np.einsum("ijil->jl", grouped) / a
+            losses.append(hs2(grouped.reshape(8, 8) - np.kron(np.eye(a), survivor)))
+            states = []
+            for vec in np.eye(8)[code]:
+                mat = vec.reshape((2,)*3).transpose(order).reshape(a, b)
+                states.append(mat.T @ mat.conj())
+            states = np.array(states)
+            val, vec = np.linalg.eigh(survivor)
+            zero = vec[:, val >= cos(angle)**2]
+            p_zero = np.einsum("xij,ji->x", states, zero @ zero.conj().T).real
+            error = np.mean(np.where(z[:, 2] == 0, 1-p_zero, p_zero))
+            mistakes.append(error)
+            _, joint = pretty_good(states / len(states))
+            dist = (z[:, None, :] != z[None, :, :]).sum(axis=-1)
+            le((joint * dist).sum() / 2, 2 * error)
+            listed = dist < 1
+            assert np.all(listed.sum(axis=0) == 2)
+            le(joint[listed].sum(), 2*b/4)
+            if erased == (1, 2):
+                eq(np.trace(joint), 1/2)
+                eq(joint[listed].sum(), 1)
+            if t == 3:
+                eq(np.trace(joint), 1/4)
+                eq(joint[listed].sum(), 1/2)
+        le(np.mean(losses), t * IA / 3)
+        le(np.mean(mistakes), (2*delta + sqrt(t*IA/(3*0.5)))**2 / sin(angle)**4)
+    print("Spare width: ambient trace, comparison, joint return, all 8 erasures and lists")
+
+
 def main():
     rng = np.random.default_rng(SEED)
     ex = hamming_example()
@@ -445,6 +608,9 @@ def main():
     check_parity_tree()
     check_robust_gate_bound(ex)
     check_choi_and_depth(rng)
+    check_discrimination()
+    check_reference_selection()
+    check_spare_circuits()
     print("PASS: all deterministic finite checks")
 
 
